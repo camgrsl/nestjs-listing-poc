@@ -1,0 +1,64 @@
+services:
+  api:
+    build: .
+    ports:
+      - "9003:3000"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/nestjs_db
+      - REDIS_URL=redis://redis:6379
+      - SEED_DATABASE=false  # Set to 'true' to seed database on startup
+    volumes:
+      - .:/app
+      - /app/node_modules  # Prevent overwriting node_modules
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - app-network
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=nestjs_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - app-network
+
+  redis:
+    image: redis/redis-stack:latest
+    ports:
+      - "6379:6379"
+      - "8001:8001"  # RedisInsight web UI
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+
+  prisma-studio:
+    build: .
+    ports:
+      - "5555:5555"
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/nestjs_db
+    volumes:
+      - .:/app
+      - /app/node_modules  # Prevent overwriting node_modules
+    depends_on:
+      - postgres
+    networks:
+      - app-network
+    command: ["npx", "prisma", "studio", "--hostname", "0.0.0.0", "--port", "5555"]
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  app-network:
+    driver: bridge

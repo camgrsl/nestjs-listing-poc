@@ -1,0 +1,1 @@
+{"version":3,"file":"venue-capacity-updated.event.js","sourceRoot":"","sources":["../../../../../src/catalog/domain/events/venue-capacity-updated.event.ts"],"names":[],"mappings":";;;AAGA,MAAa,yBAAyB;IAElB;IACA;IACA;IAHlB,YACkB,OAAa,EACb,WAA+B,EAC/B,WAAmB;QAFnB,YAAO,GAAP,OAAO,CAAM;QACb,gBAAW,GAAX,WAAW,CAAoB;QAC/B,gBAAW,GAAX,WAAW,CAAQ;IAClC,CAAC;CACL;AAND,8DAMC"}

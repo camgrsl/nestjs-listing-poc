@@ -1,0 +1,38 @@
+---
+alwaysApply: true
+description: Always use NestJS documentation with Context7 MCP server
+---
+
+# NestJS Development with Context7 Documentation
+
+When working with NestJS in this project, always reference the official NestJS documentation through the Context7 MCP server.
+
+## Documentation Source
+- **Primary Documentation**: Use Context7 MCP server at https://context7.com/websites/nestjs
+- **Official NestJS Docs**: https://docs.nestjs.com/
+
+## Guidelines
+
+### When to Use Context7 NestJS Documentation
+- For all NestJS-related questions and implementations
+- When explaining NestJS concepts, patterns, and best practices
+- For code examples and architectural guidance
+- When troubleshooting NestJS-specific issues
+- For understanding decorators, modules, controllers, services, and other core concepts
+
+### Context7 Integration
+- The Context7 MCP server provides up-to-date NestJS documentation with 7,767 tokens, 38 code snippets, and 67 Q&As
+- Documentation is updated regularly (last update: 6 days ago)
+- Use the Context7 server to fetch relevant documentation sections when implementing NestJS features
+
+### Code Standards
+- Follow NestJS conventions and patterns as documented in the Context7 documentation
+- Use proper TypeScript types and decorators
+- Implement proper dependency injection patterns
+- Follow NestJS module organization best practices
+- Use NestJS testing patterns and utilities
+
+## Implementation Notes
+- Always check the Context7 NestJS documentation before implementing new features
+- Reference specific documentation sections when providing code examples
+- Ensure all NestJS implementations align with official best practices from the documentation

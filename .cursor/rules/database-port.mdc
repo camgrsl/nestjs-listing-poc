@@ -1,0 +1,16 @@
+---
+alwaysApply: true
+---
+
+# Database Configuration
+
+The database is running on port 5432. Always use this port when connecting to PostgreSQL.
+
+Database connection details:
+- Host: localhost (for local development)
+- Port: 5432
+- Database: nestjs_db
+- Username: postgres
+- Password: password
+
+For Docker environment, the database host is `postgres` (service name in docker-compose.yml).

@@ -1,0 +1,101 @@
+---
+alwaysApply: true
+description: Code commenting guidelines for domain complexity
+---
+
+# Code Commenting Guidelines
+
+## General Rule
+Only add comments when domain logic is complex and requires explanation. Avoid unnecessary docblocks on function declarations.
+
+## When to Comment
+
+### Add Comments For:
+- **Complex Domain Logic**: Business rules, algorithms, or domain-specific calculations that aren't immediately obvious
+- **Non-obvious Invariants**: Domain constraints or business rules that must be maintained
+- **Complex State Transitions**: When aggregates or entities have intricate state changes
+- **Integration Points**: External service calls or complex data transformations
+- **Performance Considerations**: When code is optimized in a non-obvious way
+
+### Examples of When to Comment:
+```typescript
+// Calculate dynamic pricing based on demand, time until event, and venue capacity
+// Uses exponential decay function: price = base * (1 + demand_factor * e^(-time_factor))
+private calculateDynamicPrice(basePrice: number, demand: number, hoursUntilEvent: number): number {
+  // Complex pricing logic here
+}
+
+// Ensure ticket cannot be transferred if event starts within 2 hours
+// This business rule prevents last-minute fraud attempts
+public transfer(newOwner: UserId): void {
+  // Implementation
+}
+```
+
+## When NOT to Comment
+
+### Avoid Comments For:
+- **Self-explanatory Code**: Function names and implementation that clearly express intent
+- **Simple CRUD Operations**: Basic create, read, update, delete operations
+- **Standard Patterns**: Common NestJS patterns (controllers, services, repositories)
+- **Obvious Getters/Setters**: Simple property access methods
+- **Standard Validations**: Basic input validation or type checking
+
+### Examples of Unnecessary Comments:
+```typescript
+// BAD: Don't do this
+/**
+ * Creates a new user
+ * @param userData - The user data
+ * @returns Promise<User>
+ */
+async createUser(userData: CreateUserDto): Promise<User> {
+  return this.userRepository.create(userData);
+}
+
+// GOOD: Clean, self-explanatory code
+async createUser(userData: CreateUserDto): Promise<User> {
+  return this.userRepository.create(userData);
+}
+```
+
+## Code Quality Over Comments
+
+### Prefer:
+- **Descriptive Function Names**: `calculateRefundAmount()` vs `calculate()`
+- **Clear Variable Names**: `isEventCancelled` vs `flag`
+- **Small, Focused Functions**: Break complex logic into well-named smaller functions
+- **Domain-Driven Design**: Use ubiquitous language in code that matches business terminology
+
+### Example of Self-Documenting Code:
+```typescript
+// Instead of commenting complex logic, break it down:
+public canBeRefunded(): boolean {
+  return this.isWithinRefundWindow() && 
+         this.isNotAlreadyRefunded() && 
+         this.eventIsNotCancelled();
+}
+
+private isWithinRefundWindow(): boolean {
+  const hoursUntilEvent = this.getHoursUntilEvent();
+  return hoursUntilEvent >= MINIMUM_REFUND_HOURS;
+}
+```
+
+## Domain-Specific Guidelines
+
+### For Aggregates and Entities:
+- Comment complex business invariants and rules
+- Explain non-obvious state transitions
+- Document domain events and their triggers
+
+### For Use Cases:
+- Comment orchestration logic when it involves multiple domain concepts
+- Explain transaction boundaries and consistency requirements
+
+### For Value Objects:
+- Comment validation rules only if they're domain-specific and complex
+- Avoid comments for simple data containers
+
+## Summary
+Write code that tells a story. Use comments sparingly to explain the "why" behind complex domain logic, not the "what" or "how" of obvious implementations.

@@ -1,0 +1,1 @@
+{"version":3,"file":"event-artist-added.event.js","sourceRoot":"","sources":["../../../../../src/catalog/domain/events/event-artist-added.event.ts"],"names":[],"mappings":";;;AAGA,MAAa,qBAAqB;IAEd;IACA;IAFlB,YACkB,OAAa,EACb,QAAc;QADd,YAAO,GAAP,OAAO,CAAM;QACb,aAAQ,GAAR,QAAQ,CAAM;IAC7B,CAAC;CACL;AALD,sDAKC"}

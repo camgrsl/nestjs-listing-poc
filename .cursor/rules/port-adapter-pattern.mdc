@@ -1,0 +1,151 @@
+---
+alwaysApply: true
+---
+
+# Clean Architecture Port-Adapter Pattern
+
+This project strictly follows Clean Architecture principles with the port-adapter pattern to maintain proper dependency inversion.
+
+## Core Principle: No Infrastructure Dependencies in Application Layer
+
+The application layer MUST NEVER import directly from the infrastructure layer. All infrastructure dependencies must be abstracted through ports (interfaces).
+
+## Port-Adapter Pattern Structure
+
+### Ports (Application Layer)
+- **Location**: `src/{context}/application/ports/{service-name}.port.ts`
+- **Purpose**: Define interfaces that abstract external dependencies
+- **Naming**: `{ServiceName}Port` interface with `{SERVICE_NAME}_PORT` token
+- **Example**: [listing-lock.port.ts](mdc:src/listing/application/ports/listing-lock.port.ts)
+
+### Adapters (Infrastructure Layer)
+- **Location**: `src/{context}/infrastructure/adapters/{service-name}.adapter.ts`
+- **Purpose**: Implement port interfaces using concrete infrastructure services
+- **Naming**: `{ServiceName}Adapter` class implementing `{ServiceName}Port`
+- **Example**: [listing-lock.adapter.ts](mdc:src/listing/infrastructure/adapters/listing-lock.adapter.ts)
+
+## Implementation Guidelines
+
+### 1. Port Definition
+```typescript
+// application/ports/service-name.port.ts
+export interface ServiceNamePort {
+  methodName(param: Type): Promise<ReturnType>;
+}
+
+export const SERVICE_NAME_PORT = Symbol('ServiceNamePort');
+```
+
+### 2. Adapter Implementation
+```typescript
+// infrastructure/adapters/service-name.adapter.ts
+@Injectable()
+export class ServiceNameAdapter implements ServiceNamePort {
+  constructor(
+    private readonly concreteService: ConcreteService,
+  ) {}
+
+  async methodName(param: Type): Promise<ReturnType> {
+    return this.concreteService.methodName(param);
+  }
+}
+```
+
+### 3. Use Case Dependency Injection
+```typescript
+// application/usecases/action.usecase.ts
+@Injectable()
+export class ActionUseCase {
+  constructor(
+    @Inject(SERVICE_NAME_PORT)
+    private readonly servicePort: ServiceNamePort,
+  ) {}
+}
+```
+
+### 4. Module Wiring
+```typescript
+// context.module.ts
+@Module({
+  providers: [
+    ConcreteService, // Infrastructure service
+    {
+      provide: SERVICE_NAME_PORT,
+      useClass: ServiceNameAdapter,
+    },
+  ],
+})
+export class ContextModule {}
+```
+
+## Dependency Rules
+
+### ✅ ALLOWED Dependencies
+- **Application → Domain**: Use cases can depend on domain entities, aggregates, events
+- **Infrastructure → Application**: Adapters implement application ports
+- **Infrastructure → Domain**: Repositories implement domain repository interfaces
+- **Infrastructure → Infrastructure**: Services can depend on other infrastructure services
+
+### ❌ FORBIDDEN Dependencies
+- **Application → Infrastructure**: Never import concrete infrastructure classes
+- **Domain → Application**: Domain should be pure business logic
+- **Domain → Infrastructure**: Domain should have no infrastructure knowledge
+
+## Benefits
+
+1. **Testability**: Easy to mock ports for unit testing
+2. **Flexibility**: Can swap implementations without changing application logic
+3. **Dependency Inversion**: High-level modules don't depend on low-level modules
+4. **Clean Boundaries**: Clear separation between layers
+5. **Single Responsibility**: Each adapter has one reason to change
+
+## Common Violations to Avoid
+
+### ❌ Direct Infrastructure Import in Use Case
+```typescript
+// BAD: Direct infrastructure dependency
+import { RedisService } from '@/infrastructure/redis/redis.service';
+
+@Injectable()
+export class SomeUseCase {
+  constructor(private readonly redis: RedisService) {} // WRONG
+}
+```
+
+### ✅ Proper Port Usage
+```typescript
+// GOOD: Port abstraction
+import { CachePort, CACHE_PORT } from '@/application/ports/cache.port';
+
+@Injectable()
+export class SomeUseCase {
+  constructor(
+    @Inject(CACHE_PORT)
+    private readonly cache: CachePort, // CORRECT
+  ) {}
+}
+```
+
+## Port Naming Conventions
+
+- **Interface**: `{ServiceName}Port` (e.g., `ListingLockPort`, `EmailPort`, `PaymentPort`)
+- **Token**: `{SERVICE_NAME}_PORT` (e.g., `LISTING_LOCK_PORT`, `EMAIL_PORT`, `PAYMENT_PORT`)
+- **Adapter**: `{ServiceName}Adapter` (e.g., `ListingLockAdapter`, `EmailAdapter`, `PaymentAdapter`)
+
+## File Organization
+
+```
+src/{context}/
+  application/
+    ports/
+      {service-name}.port.ts     # Port interface and token
+    usecases/
+      {action}.usecase.ts        # Uses ports via dependency injection
+  infrastructure/
+    adapters/
+      {service-name}.adapter.ts  # Port implementation
+    {technology}/
+      {service}.service.ts       # Concrete infrastructure service
+```
+
+This pattern ensures clean architecture boundaries and makes the codebase more maintainable, testable, and flexible.

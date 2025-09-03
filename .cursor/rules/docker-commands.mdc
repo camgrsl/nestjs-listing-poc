@@ -1,0 +1,29 @@
+---
+alwaysApply: true
+---
+
+# Docker Command Usage
+
+Always use Docker containers to run application commands. Do not run commands directly on the host system.
+
+## Common Docker Commands
+
+### Database Operations
+- Migrations: `docker-compose exec api npx prisma migrate dev --name <migration-name>`
+- Database reset: `docker-compose exec api npx prisma migrate reset --force`
+- Database seeding: `docker-compose exec api npx prisma db seed`
+- Prisma generate: `docker-compose exec api npx prisma generate`
+
+### Application Commands
+- Install dependencies: `docker-compose exec api npm install`
+- Run tests: `docker-compose exec api npm test`
+- Build application: `docker-compose exec api npm run build`
+- Start development: `docker-compose up -d`
+
+### Service Management
+- Start services: `docker-compose up -d`
+- Stop services: `docker-compose down`
+- View logs: `docker-compose logs -f <service-name>`
+- Access container shell: `docker-compose exec <service-name> sh`
+
+Always ensure Docker services are running before executing commands.

@@ -1,0 +1,33 @@
+---
+alwaysApply: true
+---
+
+# Docker Volume Mounting for Development
+
+The docker-compose.yml is configured with volume mounts for live development:
+
+```yaml
+volumes:
+  - .:/app
+  - /app/node_modules  # Prevent overwriting node_modules
+```
+
+## Benefits
+
+- **Live Code Updates**: Changes made on the host are immediately reflected in the container
+- **No Rebuild Required**: No need to rebuild Docker images for code changes
+- **Fast Development**: Instant feedback when modifying source code, schemas, or configuration
+
+## Usage
+
+- Start containers: `docker-compose up -d`
+- Make changes to any file in the project
+- Changes are automatically synced to the container
+- TypeScript compilation happens automatically in watch mode
+- API server restarts automatically on changes
+
+## Important Notes
+
+- The `/app/node_modules` volume prevents overwriting installed packages
+- Database schema changes still require `npx prisma db push` or migrations
+- Container logs show compilation status and errors in real-time

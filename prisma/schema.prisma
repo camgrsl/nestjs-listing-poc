@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Artist {
+  id          String        @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  created_at  DateTime      @default(now()) @map("created_at")
+  updated_at  DateTime      @updatedAt @map("updated_at")
+  events      ArtistEvent[]
+
+  @@map("artists")
+}
+
+model Venue {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  address      String?
+  city         String?
+  capacity     Int?
+  country_code String?  @db.Char(2) @map("country_code")
+  description  String?
+  created_at   DateTime @default(now()) @map("created_at")
+  updated_at   DateTime @updatedAt @map("updated_at")
+  events       Event[]
+
+  @@map("venues")
+}
+
+model Event {
+  id          String        @id @default(uuid()) @db.Uuid
+  title       String
+  slug        String        @unique
+  description String?
+  starts_at   DateTime?     @map("starts_at")
+  end_date    DateTime?     @map("end_date")
+  venue_id    String?       @db.Uuid @map("venue_id")
+  created_at  DateTime      @default(now()) @map("created_at")
+  updated_at  DateTime      @updatedAt @map("updated_at")
+
+  venue   Venue?        @relation(fields: [venue_id], references: [id])
+  artists ArtistEvent[]
+
+  @@index([slug])
+  @@map("events")
+}
+
+model ArtistEvent {
+  artist_id  String   @db.Uuid @map("artist_id")
+  event_id   String   @db.Uuid @map("event_id")
+  role       String?  @default("performer") // e.g., "headliner", "support", "performer"
+  created_at DateTime @default(now()) @map("created_at")
+
+  artist Artist @relation(fields: [artist_id], references: [id], onDelete: Cascade)
+  event  Event  @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@id([artist_id, event_id])
+  @@map("artist_events")
+}
+
+model Ticket {
+  id             String   @id @default(uuid()) @db.Uuid
+  event_id       String   @db.Uuid @map("event_id")
+  type           String
+  face_value     Decimal  @db.Decimal(10, 2) @map("face_value")
+  listing_price  Decimal  @db.Decimal(10, 2) @map("listing_price")
+  currency       String   @db.Char(3)
+  status         String   @default("uploaded")
+  seller_id      String   @db.Uuid @map("seller_id")
+  buyer_id       String?  @db.Uuid @map("buyer_id")
+  created_at     DateTime @default(now()) @map("created_at")
+  updated_at     DateTime @updatedAt @map("updated_at")
+
+  @@index([event_id])
+  @@index([status])
+  @@index([seller_id])
+  @@index([buyer_id])
+  @@map("tickets")
+}

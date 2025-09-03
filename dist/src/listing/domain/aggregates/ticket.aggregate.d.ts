@@ -1,0 +1,38 @@
+import { AggregateRoot } from '@nestjs/cqrs';
+import { Uuid } from '@/shared/value-objects/uuid.vo';
+import { Price } from '@/shared/value-objects/price.vo';
+import { TicketStatus } from '@/listing/domain/value-objects/ticket-status.vo';
+export declare class TicketAggregate extends AggregateRoot {
+    private readonly _id;
+    private readonly _eventId;
+    private readonly _type;
+    private readonly _faceValue;
+    private readonly _listingPrice;
+    private readonly _currency;
+    private _status;
+    private readonly _sellerId;
+    private _buyerId?;
+    private constructor();
+    static create(id: Uuid, eventId: Uuid, type: string, faceValue: Price, listingPrice: Price, currency: string, sellerId: Uuid): TicketAggregate;
+    static fromPersistence(id: Uuid, eventId: Uuid, type: string, faceValue: Price, listingPrice: Price, currency: string, sellerId: Uuid, status?: TicketStatus, buyerId?: Uuid): TicketAggregate;
+    get id(): Uuid;
+    get eventId(): Uuid;
+    get type(): string;
+    get faceValue(): Price;
+    get listingPrice(): Price;
+    get currency(): string;
+    get status(): TicketStatus;
+    get sellerId(): Uuid;
+    get buyerId(): Uuid | undefined;
+    isReasonablyPriced(): boolean;
+    getMarkupPercentage(): number;
+    private canList;
+    private canSell;
+    list(): void;
+    sell(buyerId: Uuid, soldPrice?: Price): void;
+    getAvailableActions(): string[];
+    hasBuyer(): boolean;
+    isSellerUser(userId: Uuid): boolean;
+    isBuyerUser(userId: Uuid): boolean;
+    isOwnedByUser(userId: Uuid): boolean;
+}

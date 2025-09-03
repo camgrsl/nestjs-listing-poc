@@ -1,0 +1,166 @@
+---
+alwaysApply: true
+description: Clean Architecture with NestJS Bounded Contexts
+---
+
+# Clean Architecture with NestJS Bounded Contexts
+
+This project follows Clean Architecture principles organized into bounded contexts (NestJS modules). Each bounded context is self-contained with its own domain, application, infrastructure, and interface layers.
+
+## Bounded Context Structure
+
+Each bounded context follows this exact structure under `src/{context-name}/`:
+
+```
+src/{context-name}/
+  domain/
+    aggregates/
+      {entity}.aggregate.ts          # Aggregate Root - owns invariants, records domain events
+    entities/
+      {entity}.entity.ts             # Domain entities (optional if part of aggregate)
+    value-objects/
+      {name}.vo.ts                   # Value objects
+    events/
+      {event-name}.event.ts          # Domain events
+    repositories/
+      {entity}.repo.ts               # Repository interface (port)
+  application/
+    usecases/
+      {action}.usecase.ts            # Use cases - application logic
+    projections/
+      {name}.projector.ts            # Event subscribers for read models (same BC events)
+    handlers/
+      {event-name}.handler.ts        # Event handlers for cross-BC events
+  infrastructure/
+    prisma/
+      prisma.service.ts              # Database service
+      {entity}.repo.prisma.ts        # Repository implementation
+    outbox/
+      outbox.publisher.ts            # Event publishing (optional)
+  interfaces/
+    http/
+      dto/
+        {action}.request.ts          # Request DTOs
+        {entity}.presenter.ts        # Response presenters
+      {entity}.command.controller.ts # Write operations
+      {entity}.query.controller.ts   # Read operations
+    client/
+      {entity}.client.ts             # Exported facade for other BCs
+  {context-name}.module.ts           # NestJS module - exports Client
+```
+
+## Layer Responsibilities
+
+### Domain Layer (`domain/`)
+- **Aggregates**: Business logic, invariants, domain events
+- **Entities**: Domain objects with identity
+- **Value Objects**: Immutable objects without identity
+- **Events**: Domain events for communication
+- **Repositories**: Interfaces for persistence (ports)
+
+### Application Layer (`application/`)
+- **Use Cases**: Orchestrate domain objects, handle business workflows
+- **Projections**: Subscribe to domain events from same BC, update read models
+- **Handlers**: Handle events from other bounded contexts (cross-BC communication)
+
+### Infrastructure Layer (`infrastructure/`)
+- **Prisma**: Database implementations
+- **Outbox**: Event publishing mechanisms
+- **External Services**: Third-party integrations
+
+### Interface Layer (`interfaces/`)
+- **HTTP**: Controllers, DTOs, presenters for REST API
+- **Client**: Exported facades for inter-BC communication
+
+## Naming Conventions
+
+### Files
+- Aggregates: `{entity}.aggregate.ts`
+- Entities: `{entity}.entity.ts`
+- Value Objects: `{name}.vo.ts`
+- Events: `{event-name}.event.ts`
+- Use Cases: `{action}.usecase.ts`
+- Projections: `{name}.projector.ts`
+- Handlers: `{event-name}.handler.ts`
+- Controllers: `{entity}.{type}.controller.ts` (command/query)
+- Clients: `{entity}.client.ts`
+
+### Classes
+- Aggregates: `{Entity}Aggregate`
+- Entities: `{Entity}Entity`
+- Value Objects: `{Name}VO`
+- Events: `{EventName}Event`
+- Use Cases: `{Action}UseCase`
+- Projections: `{Name}Projector`
+- Handlers: `{EventName}Handler`
+- Controllers: `{Entity}{Type}Controller`
+- Clients: `{Entity}Client`
+
+## Inter-BC Communication
+
+- **Only through Client interfaces**: Use `interfaces/client/{entity}.client.ts`
+- **No direct imports**: Never import domain/application/infrastructure from other BCs
+- **Event-driven**: Use domain events for loose coupling
+- **Facade pattern**: Clients expose only necessary operations
+
+## Module Organization
+
+Each bounded context module (`src/{context-name}/{context-name}.module.ts`):
+- Exports only the Client interface
+- Imports required infrastructure modules
+- Registers use cases, repositories, and controllers
+- Keeps internal structure private
+
+## Best Practices
+
+### Event Handling Strategy
+- **Projections**: Handle events from the same BC to update read models (e.g., Redis, Elasticsearch)
+- **Handlers**: Handle events from other BCs for cross-context integration
+- **Event Publishing**: Aggregates record events, infrastructure publishes them
+- **Event Bus**: Use NestJS EventEmitter or external message broker for event distribution
+
+### Avoid Over-Engineering
+- Start simple, add complexity only when needed
+- Don't create entities if they can be part of aggregates
+- Use value objects for simple, immutable data
+- Keep projections and handlers focused on single responsibilities
+
+### Dependencies
+- Domain layer has NO dependencies on other layers
+- Application layer depends only on domain
+- Infrastructure implements domain interfaces
+- Interfaces orchestrate application use cases
+
+### Testing
+- Unit test domain logic in aggregates/entities
+- Integration test use cases with mocked repositories
+- E2E test through HTTP controllers
+
+## Example Implementation
+
+For a Ticket bounded context:
+- Aggregate: `TicketAggregate` manages ticket lifecycle
+- Events: `TicketListedEvent`, `ListingReservedEvent`
+- Use Cases: `ListTicketUseCase`, `ReserveListingUseCase`
+- Client: `TicketClient` exposes `reserve()`, `release()`, `markSold()`
+- Controllers: `TicketCommandController`, `ListingsQueryController`
+
+## Project Structure
+
+```
+src/
+  {bounded-context-1}/     # e.g., ticket/
+  {bounded-context-2}/     # e.g., payment/
+  {bounded-context-3}/     # e.g., user/
+  shared/                  # Cross-cutting concerns
+  app.module.ts           # Root application module
+  main.ts                 # Application entry point
+```
+
+## Shared Module
+
+Use [shared/shared.module.ts](mdc:src/shared/shared.module.ts) for:
+- Cross-cutting concerns (logging, validation)
+- Common utilities and helpers
+- Infrastructure services used by multiple BCs
+- NOT for business logic or domain concepts
