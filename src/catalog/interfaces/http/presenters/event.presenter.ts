@@ -9,12 +9,12 @@ export class EventPresenter {
   artistIds: string[];
 
   constructor(event: EventAggregate) {
-    this.id = event.id.value;
-    this.title = event.title;
-    this.slug = event.slug;
-    this.startsAt = event.startsAt?.toISOString();
-    this.venueId = event.venueId?.value;
-    this.artistIds = event.artistIds.map(id => id.value);
+    this.id = event.getId().value;
+    this.title = event.getTitle();
+    this.slug = event.getSlug();
+    this.startsAt = event.getStartsAt()?.toISOString();
+    this.venueId = event.getVenueId()?.value;
+    this.artistIds = event.getArtistIds().map(id => id.value);
   }
 
   static fromAggregate(event: EventAggregate): EventPresenter {

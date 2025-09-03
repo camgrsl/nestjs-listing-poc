@@ -108,12 +108,12 @@ describe('Listing Integration Test', () => {
         sellerId
       );
 
-      expect(ticket.id).toEqual(ticketId);
-      expect(ticket.status.value).toBe('uploaded');
+      expect(ticket.getId()).toEqual(ticketId);
+      expect(ticket.getStatus().value).toBe('uploaded');
 
       // Step 2: List the ticket (this should emit TicketListedEvent)
       ticket.list();
-      expect(ticket.status.value).toBe('listed');
+      expect(ticket.getStatus().value).toBe('listed');
 
       // Get the emitted events
       const events = ticket.getUncommittedEvents();
@@ -130,10 +130,10 @@ describe('Listing Integration Test', () => {
       // Step 4: Verify the listing was created and cached in Redis
       const cachedListing = await listingRepository.findById(ticketId);
       expect(cachedListing).toBeDefined();
-      expect(cachedListing!.id).toEqual(ticketId);
-      expect(cachedListing!.eventInfo.title).toBe('Test Concert');
-      expect(cachedListing!.venueInfo!.name).toBe('Test Arena');
-      expect(cachedListing!.ticketInfo.listingPrice.amount).toBe(150);
+      expect(cachedListing!.getId()).toEqual(ticketId);
+      expect(cachedListing!.getEventInfo().title).toBe('Test Concert');
+      expect(cachedListing!.getVenueInfo()!.name).toBe('Test Arena');
+      expect(cachedListing!.getTicketInfo().listingPrice.amount).toBe(150);
 
 
       // Step 5: Verify the listing exists in Redis

@@ -91,30 +91,30 @@ export class CatalogClient {
    */
   private mapEventToDto(event: EventAggregate): EventClientDto {
     return new EventClientDto(
-      event.id.value,
-      event.title,
-      event.slug,
-      event.startsAt,
-      event.venueId?.value,
-      event.artistIds.map(id => id.value),
+      event.getId().value,
+      event.getTitle(),
+      event.getSlug(),
+      event.getStartsAt(),
+      event.getVenueId()?.value,
+      event.getArtistIds().map(id => id.value),
     );
   }
 
   private mapArtistToDto(artist: ArtistAggregate): ArtistClientDto {
     return new ArtistClientDto(
-      artist.id.value,
-      artist.name,
+      artist.getId().value,
+      artist.getName(),
     );
   }
 
   private mapVenueToDto(venue: VenueAggregate): VenueClientDto {
     return new VenueClientDto(
-      venue.id.value,
-      venue.name,
-      venue.address,
-      venue.city,
-      venue.capacity,
-      venue.countryCode,
+      venue.getId().value,
+      venue.getName(),
+      venue.getAddress(),
+      venue.getCity(),
+      venue.getCapacity(),
+      venue.getCountryCode(),
     );
   }
 }

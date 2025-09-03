@@ -23,33 +23,33 @@ export class EventRepositoryPrisma extends BaseRepository<EventAggregate> implem
     await this.prisma.$transaction(async (tx) => {
       // Upsert the event
       await tx.event.upsert({
-        where: { id: event.id.value },
+        where: { id: event.getId().value },
         create: {
-          id: event.id.value,
-          title: event.title,
-          slug: event.slug,
-          starts_at: event.startsAt,
-          venue_id: event.venueId?.value,
+          id: event.getId().value,
+          title: event.getTitle(),
+          slug: event.getSlug(),
+          starts_at: event.getStartsAt(),
+          ...(event.getVenueId() ? { venue_id: event.getVenueId()!.value } : {}),
         },
         update: {
-          title: event.title,
-          slug: event.slug,
-          starts_at: event.startsAt,
-          venue_id: event.venueId?.value,
+          title: event.getTitle(),
+          slug: event.getSlug(),
+          starts_at: event.getStartsAt(),
+          ...(event.getVenueId() ? { venue_id: event.getVenueId()!.value } : { venue_id: null }),
         },
       });
 
       // Delete existing artist-event relationships
       await tx.artistEvent.deleteMany({
-        where: { event_id: event.id.value },
+        where: { event_id: event.getId().value },
       });
 
       // Create new artist-event relationships
-      if (event.artistIds.length > 0) {
+      if (event.getArtistIds().length > 0) {
         await tx.artistEvent.createMany({
-          data: event.artistIds.map((artistId, index) => ({
+          data: event.getArtistIds().map((artistId, index) => ({
             artist_id: artistId.value,
-            event_id: event.id.value,
+            event_id: event.getId().value,
             role: index === 0 ? 'headliner' : 'support', // First artist is headliner
           })),
         });

@@ -21,21 +21,19 @@ export class VenueRepositoryPrisma extends BaseRepository<VenueAggregate> implem
 
   protected async performSave(venue: VenueAggregate): Promise<void> {
     await this.prisma.venue.upsert({
-      where: { id: venue.id.value },
+      where: { id: venue.getId().value },
       create: {
-        id: venue.id.value,
-        name: venue.name,
-        address: venue.address,
-        city: venue.city,
-        capacity: venue.capacity,
-        country_code: venue.countryCode,
+        id: venue.getId().value,
+        name: venue.getName(),
+        address: venue.getAddress(),
+        city: venue.getCity(),
+        capacity: venue.getCapacity(),
       },
       update: {
-        name: venue.name,
-        address: venue.address,
-        city: venue.city,
-        capacity: venue.capacity,
-        country_code: venue.countryCode,
+        name: venue.getName(),
+        address: venue.getAddress(),
+        city: venue.getCity(),
+        capacity: venue.getCapacity(),
       },
     });
   }

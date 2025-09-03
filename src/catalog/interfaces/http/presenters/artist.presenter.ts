@@ -5,8 +5,8 @@ export class ArtistPresenter {
   name: string;
 
   constructor(artist: ArtistAggregate) {
-    this.id = artist.id.value;
-    this.name = artist.name;
+    this.id = artist.getId().value;
+    this.name = artist.getName();
   }
 
   static fromAggregate(artist: ArtistAggregate): ArtistPresenter {

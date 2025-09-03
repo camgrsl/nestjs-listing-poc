@@ -9,12 +9,12 @@ export class VenuePresenter {
   countryCode?: string;
 
   constructor(venue: VenueAggregate) {
-    this.id = venue.id.value;
-    this.name = venue.name;
-    this.address = venue.address;
-    this.city = venue.city;
-    this.capacity = venue.capacity;
-    this.countryCode = venue.countryCode;
+    this.id = venue.getId().value;
+    this.name = venue.getName();
+    this.address = venue.getAddress();
+    this.city = venue.getCity();
+    this.capacity = venue.getCapacity();
+    this.countryCode = venue.getCountryCode();
   }
 
   static fromAggregate(venue: VenueAggregate): VenuePresenter {

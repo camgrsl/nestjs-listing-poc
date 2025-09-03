@@ -77,7 +77,7 @@ export class TicketListedHandler implements IEventHandler<TicketListedEvent> {
 
       await this.listingRepository.save(listing);
 
-      console.log(`Created listing ${listing.id.value} for ticket ${event.ticketId.value}`);
+      console.log(`Created listing ${listing.getId().value} for ticket ${event.ticketId.value}`);
 
     } catch (error) {
       console.error(`Failed to process TicketListedEvent for ticket ${event.ticketId.value}:`, error);

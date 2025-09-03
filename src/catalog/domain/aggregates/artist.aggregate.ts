@@ -5,8 +5,8 @@ import { ArtistNameUpdatedEvent } from '@/catalog/domain/events/artist-name-upda
 
 export class ArtistAggregate extends AggregateRoot {
   private constructor(
-    private readonly _id: Uuid,
-    private _name: string,
+    private readonly id: Uuid,
+    private name: string,
   ) {
     super();
   }
@@ -25,12 +25,12 @@ export class ArtistAggregate extends AggregateRoot {
     return new ArtistAggregate(id, name);
   }
 
-  get id(): Uuid {
-    return this._id;
+  getId(): Uuid {
+    return this.id;
   }
 
-  get name(): string {
-    return this._name;
+  getName(): string {
+    return this.name;
   }
 
   updateName(name: string): void {
@@ -38,12 +38,12 @@ export class ArtistAggregate extends AggregateRoot {
       throw new Error('Artist name is required');
     }
     
-    const oldName = this._name;
+    const oldName = this.name;
     const newName = name.trim();
     
     if (oldName !== newName) {
-      this._name = newName;
-      this.apply(new ArtistNameUpdatedEvent(this._id, oldName, newName));
+      this.name = newName;
+      this.apply(new ArtistNameUpdatedEvent(this.id, oldName, newName));
     }
   }
 }

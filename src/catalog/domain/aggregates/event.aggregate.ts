@@ -11,12 +11,12 @@ import { EventArtistRemovedEvent } from '@/catalog/domain/events/event-artist-re
 
 export class EventAggregate extends AggregateRoot {
   private constructor(
-    private readonly _id: Uuid,
-    private _title: string,
-    private _slug: string,
-    private _startsAt?: Date,
-    private _venueId?: Uuid,
-    private _artistIds: Uuid[] = [],
+    private readonly id: Uuid,
+    private title: string,
+    private slug: string,
+    private startsAt?: Date,
+    private venueId?: Uuid,
+    private artistIds: Uuid[] = [],
   ) {
     super();
   }
@@ -54,28 +54,28 @@ export class EventAggregate extends AggregateRoot {
     return new EventAggregate(id, title, slug, startsAt, venueId, [...artistIds]);
   }
 
-  get id(): Uuid {
-    return this._id;
+  getId(): Uuid {
+    return this.id;
   }
 
-  get title(): string {
-    return this._title;
+  getTitle(): string {
+    return this.title;
   }
 
-  get slug(): string {
-    return this._slug;
+  getSlug(): string {
+    return this.slug;
   }
 
-  get startsAt(): Date | undefined {
-    return this._startsAt;
+  getStartsAt(): Date | undefined {
+    return this.startsAt;
   }
 
-  get venueId(): Uuid | undefined {
-    return this._venueId;
+  getVenueId(): Uuid | undefined {
+    return this.venueId;
   }
 
-  get artistIds(): Uuid[] {
-    return [...this._artistIds];
+  getArtistIds(): Uuid[] {
+    return [...this.artistIds];
   }
 
   updateTitle(title: string): void {
@@ -83,20 +83,20 @@ export class EventAggregate extends AggregateRoot {
       throw new Error('Event title is required');
     }
     
-    const oldTitle = this._title;
+    const oldTitle = this.title;
     const newTitle = title.trim();
     
     if (oldTitle !== newTitle) {
-      const oldSlug = this._slug;
+      const oldSlug = this.slug;
       const newSlug = SlugUtil.generate(newTitle);
       
-      this._title = newTitle;
-      this._slug = newSlug;
+      this.title = newTitle;
+      this.slug = newSlug;
       
-      this.apply(new EventTitleUpdatedEvent(this._id, oldTitle, newTitle));
+      this.apply(new EventTitleUpdatedEvent(this.id, oldTitle, newTitle));
       
       if (oldSlug !== newSlug) {
-        this.apply(new EventSlugUpdatedEvent(this._id, oldSlug, newSlug));
+        this.apply(new EventSlugUpdatedEvent(this.id, oldSlug, newSlug));
       }
     }
   }
@@ -106,29 +106,29 @@ export class EventAggregate extends AggregateRoot {
       throw new Error('Event start time cannot be in the past');
     }
     
-    const oldStartsAt = this._startsAt;
-    this._startsAt = startsAt;
-    this.apply(new EventStartTimeUpdatedEvent(this._id, oldStartsAt, startsAt));
+    const oldStartsAt = this.startsAt;
+    this.startsAt = startsAt;
+    this.apply(new EventStartTimeUpdatedEvent(this.id, oldStartsAt, startsAt));
   }
 
   assignVenue(venueId: Uuid): void {
-    this._venueId = venueId;
-    this.apply(new EventVenueAssignedEvent(this._id, venueId));
+    this.venueId = venueId;
+    this.apply(new EventVenueAssignedEvent(this.id, venueId));
   }
 
   addArtist(artistId: Uuid): void {
-    if (!this._artistIds.some(id => id.equals(artistId))) {
-      this._artistIds.push(artistId);
-      this.apply(new EventArtistAddedEvent(this._id, artistId));
+    if (!this.artistIds.some(id => id.equals(artistId))) {
+      this.artistIds.push(artistId);
+      this.apply(new EventArtistAddedEvent(this.id, artistId));
     }
   }
 
   removeArtist(artistId: Uuid): void {
-    const wasRemoved = this._artistIds.some(id => id.equals(artistId));
-    this._artistIds = this._artistIds.filter(id => !id.equals(artistId));
+    const wasRemoved = this.artistIds.some(id => id.equals(artistId));
+    this.artistIds = this.artistIds.filter(id => !id.equals(artistId));
     
     if (wasRemoved) {
-      this.apply(new EventArtistRemovedEvent(this._id, artistId));
+      this.apply(new EventArtistRemovedEvent(this.id, artistId));
     }
   }
 }

@@ -31,12 +31,12 @@ export class RedisListingRepository extends BaseRepository<ListingAggregate> imp
   }
 
   protected async performSave(listing: ListingAggregate): Promise<void> {
-    const key = this.getRedisKey(listing.id);
+    const key = this.getRedisKey(listing.getId());
     const data = listing.toJSON();
 
-    const eventId = listing.eventInfo.id;
-    const listingId = listing.id.value;
-    const price = listing.ticketInfo.listingPrice.amount;
+    const eventId = listing.getEventInfo().id;
+    const listingId = listing.getId().value;
+    const price = listing.getTicketInfo().listingPrice.amount;
     const updatedAt = Math.floor(new Date(data.updatedAt).getTime() / 1000);
 
     // Keys for indices

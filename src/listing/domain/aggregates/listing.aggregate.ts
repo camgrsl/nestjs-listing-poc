@@ -32,12 +32,12 @@ export interface TicketInfo {
 
 export class ListingAggregate extends AggregateRoot {
   private constructor(
-    private readonly _id: Uuid,
-    private readonly _eventInfo: EventInfo,
-    private readonly _venueInfo: VenueInfo,
-    private readonly _ticketInfo: TicketInfo,
-    private readonly _createdAt: Date = new Date(),
-    private _updatedAt: Date = new Date(),
+    private readonly id: Uuid,
+    private readonly eventInfo: EventInfo,
+    private readonly venueInfo: VenueInfo,
+    private readonly ticketInfo: TicketInfo,
+    private readonly createdAt: Date = new Date(),
+    private updatedAt: Date = new Date(),
   ) {
     super();
   }
@@ -48,7 +48,6 @@ export class ListingAggregate extends AggregateRoot {
     venueInfo: VenueInfo | undefined,
     ticketInfo: TicketInfo,
   ): ListingAggregate {
-    // Provide default venue info if not available
     const defaultVenueInfo: VenueInfo = venueInfo || {
       id: 'unknown',
       name: 'Unknown Venue',
@@ -66,9 +65,6 @@ export class ListingAggregate extends AggregateRoot {
     );
   }
 
-  /**
-   * Reconstruct from Redis JSON data
-   */
   static fromJSON(data: any): ListingAggregate {
     return new ListingAggregate(
       Uuid.create(data.id),
@@ -85,43 +81,34 @@ export class ListingAggregate extends AggregateRoot {
     );
   }
 
-  get id(): Uuid {
-    return this._id;
+  getId(): Uuid {
+    return this.id;
   }
 
-  get eventInfo(): EventInfo {
-    return this._eventInfo;
+  getEventInfo(): EventInfo {
+    return this.eventInfo;
   }
 
-  get venueInfo(): VenueInfo {
-    return this._venueInfo;
+  getVenueInfo(): VenueInfo {
+    return this.venueInfo;
   }
 
-  get ticketInfo(): TicketInfo {
-    return this._ticketInfo;
+  getTicketInfo(): TicketInfo {
+    return this.ticketInfo;
   }
 
-  get createdAt(): Date {
-    return this._createdAt;
+  getCreatedAt(): Date {
+    return this.createdAt;
   }
 
-  get updatedAt(): Date {
-    return this._updatedAt;
+  getUpdatedAt(): Date {
+    return this.updatedAt;
   }
 
-  // Business Logic
-
-  /**
-   * Check if listing can be reserved (based on ticket status only)
-   */
   canBeReserved(): boolean {
-    return this._ticketInfo.status.isListed();
+    return this.ticketInfo.status.isListed();
   }
 
-  /**
-   * Reserve the listing for a customer
-   * Records a ListingReservedEvent domain event
-   */
   reserve(customerId: string, durationMinutes: number = 15): void {
     if (!this.canBeReserved()) {
       throw new Error('Listing cannot be reserved - ticket is not in listed status');
@@ -129,30 +116,26 @@ export class ListingAggregate extends AggregateRoot {
 
     const reservedUntil = new Date(Date.now() + durationMinutes * 60 * 1000);
     
-    // Record the domain event
     this.apply(new ListingReservedEvent(
-      this._id,
+      this.id,
       customerId,
       reservedUntil
     ));
   }
 
-  /**
-   * Convert to JSON for Redis storage
-   */
   toJSON(): Record<string, any> {
     return {
-      id: this._id.value,
-      eventInfo: this._eventInfo,
-      venueInfo: this._venueInfo,
+      id: this.id.value,
+      eventInfo: this.eventInfo,
+      venueInfo: this.venueInfo,
       ticketInfo: {
-        ...this._ticketInfo,
-        faceValue: this._ticketInfo.faceValue.toJSON(),
-        listingPrice: this._ticketInfo.listingPrice.toJSON(),
-        status: this._ticketInfo.status.value,
+        ...this.ticketInfo,
+        faceValue: this.ticketInfo.faceValue.toJSON(),
+        listingPrice: this.ticketInfo.listingPrice.toJSON(),
+        status: this.ticketInfo.status.value,
       },
-      createdAt: this._createdAt.toISOString(),
-      updatedAt: this._updatedAt.toISOString(),
+      createdAt: this.createdAt.toISOString(),
+      updatedAt: this.updatedAt.toISOString(),
     };
   }
 }

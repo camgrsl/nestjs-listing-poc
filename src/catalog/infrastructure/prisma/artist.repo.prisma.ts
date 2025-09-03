@@ -21,13 +21,13 @@ export class ArtistRepositoryPrisma extends BaseRepository<ArtistAggregate> impl
 
   protected async performSave(artist: ArtistAggregate): Promise<void> {
     await this.prisma.artist.upsert({
-      where: { id: artist.id.value },
+      where: { id: artist.getId().value },
       create: {
-        id: artist.id.value,
-        name: artist.name,
+        id: artist.getId().value,
+        name: artist.getName(),
       },
       update: {
-        name: artist.name,
+        name: artist.getName(),
       },
     });
   }

@@ -11,18 +11,18 @@ export class ListingPresenter {
 
   static fromAggregate(aggregate: ListingAggregate, status: 'free' | 'locked' = 'free'): ListingPresenter {
     const p = new ListingPresenter();
-    p.id = aggregate.id.value;
-    p.event = aggregate.eventInfo;
-    p.venue = aggregate.venueInfo;
+    p.id = aggregate.getId().value;
+    p.event = aggregate.getEventInfo();
+    p.venue = aggregate.getVenueInfo();
     p.ticket = {
-      ...aggregate.ticketInfo,
-      faceValue: aggregate.ticketInfo.faceValue.toJSON(),
-      listingPrice: aggregate.ticketInfo.listingPrice.toJSON(),
-      status: aggregate.ticketInfo.status.value,
+      ...aggregate.getTicketInfo(),
+      faceValue: aggregate.getTicketInfo().faceValue.toJSON(),
+      listingPrice: aggregate.getTicketInfo().listingPrice.toJSON(),
+      status: aggregate.getTicketInfo().status.value,
     };
     p.status = status;
-    p.createdAt = aggregate.createdAt.toISOString();
-    p.updatedAt = aggregate.updatedAt.toISOString();
+    p.createdAt = aggregate.getCreatedAt().toISOString();
+    p.updatedAt = aggregate.getUpdatedAt().toISOString();
     return p;
   }
 

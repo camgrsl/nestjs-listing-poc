@@ -23,26 +23,26 @@ export class TicketRepositoryPrisma extends BaseRepository<TicketAggregate> impl
 
   protected async performSave(ticket: TicketAggregate): Promise<void> {
     await this.prisma.ticket.upsert({
-      where: { id: ticket.id.value },
+      where: { id: ticket.getId().value },
       create: {
-        id: ticket.id.value,
-        event_id: ticket.eventId.value,
-        type: ticket.type,
-        face_value: ticket.faceValue.amount,
-        listing_price: ticket.listingPrice.amount,
-        currency: ticket.currency,
-        status: ticket.status.value,
-        seller_id: ticket.sellerId.value,
-        buyer_id: ticket.buyerId?.value,
+        id: ticket.getId().value,
+        event_id: ticket.getEventId().value,
+        type: ticket.getType(),
+        face_value: ticket.getFaceValue().amount,
+        listing_price: ticket.getListingPrice().amount,
+        currency: ticket.getCurrency(),
+        status: ticket.getStatus().value,
+        seller_id: ticket.getSellerId().value,
+        buyer_id: ticket.getBuyerId()?.value,
       },
       update: {
-        type: ticket.type,
-        face_value: ticket.faceValue.amount,
-        listing_price: ticket.listingPrice.amount,
-        currency: ticket.currency,
-        status: ticket.status.value,
-        seller_id: ticket.sellerId.value,
-        buyer_id: ticket.buyerId?.value,
+        type: ticket.getType(),
+        face_value: ticket.getFaceValue().amount,
+        listing_price: ticket.getListingPrice().amount,
+        currency: ticket.getCurrency(),
+        status: ticket.getStatus().value,
+        seller_id: ticket.getSellerId().value,
+        buyer_id: ticket.getBuyerId()?.value,
       },
     });
   }

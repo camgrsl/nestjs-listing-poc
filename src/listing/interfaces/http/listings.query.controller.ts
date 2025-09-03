@@ -34,7 +34,7 @@ export class ListingQueryController {
       this.listings.countByEventId(eventUuid),
     ]);
     const statuses = await Promise.all(
-      aggregates.map(async agg => (await this.lockPort.isLocked(agg.id)) ? 'locked' : 'free')
+      aggregates.map(async agg => (await this.lockPort.isLocked(agg.getId())) ? 'locked' : 'free')
     );
     const items = ListingPresenter.fromAggregates(aggregates, statuses);
     const nextOffset = parsedOffset + parsedLimit < total ? parsedOffset + parsedLimit : null;

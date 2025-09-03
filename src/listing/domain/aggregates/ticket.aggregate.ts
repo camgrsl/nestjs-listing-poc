@@ -8,15 +8,15 @@ import { TicketSoldEvent } from '@/listing/domain/events/ticket-sold.event';
 
 export class TicketAggregate extends AggregateRoot {
   private constructor(
-    private readonly _id: Uuid,
-    private readonly _eventId: Uuid,
-    private readonly _type: string,
-    private readonly _faceValue: Price,
-    private readonly _listingPrice: Price,
-    private readonly _currency: string,
-    private _status: TicketStatus = TicketStatus.UPLOADED,
-    private readonly _sellerId: Uuid,
-    private _buyerId?: Uuid,
+    private readonly id: Uuid,
+    private readonly eventId: Uuid,
+    private readonly type: string,
+    private readonly faceValue: Price,
+    private readonly listingPrice: Price,
+    private readonly currency: string,
+    private status: TicketStatus = TicketStatus.UPLOADED,
+    private readonly sellerId: Uuid,
+    private buyerId?: Uuid,
   ) {
     super();
   }
@@ -103,70 +103,65 @@ export class TicketAggregate extends AggregateRoot {
     );
   }
 
-  // Getters
-  get id(): Uuid {
-    return this._id;
+  getId(): Uuid {
+    return this.id;
   }
 
-  get eventId(): Uuid {
-    return this._eventId;
+  getEventId(): Uuid {
+    return this.eventId;
   }
 
-  get type(): string {
-    return this._type;
+  getType(): string {
+    return this.type;
   }
 
-  get faceValue(): Price {
-    return this._faceValue;
+  getFaceValue(): Price {
+    return this.faceValue;
   }
 
-  get listingPrice(): Price {
-    return this._listingPrice;
+  getListingPrice(): Price {
+    return this.listingPrice;
   }
 
-  get currency(): string {
-    return this._currency;
+  getCurrency(): string {
+    return this.currency;
   }
 
-  get status(): TicketStatus {
-    return this._status;
+  getStatus(): TicketStatus {
+    return this.status;
   }
 
-
-
-  get sellerId(): Uuid {
-    return this._sellerId;
+  getSellerId(): Uuid {
+    return this.sellerId;
   }
 
-  get buyerId(): Uuid | undefined {
-    return this._buyerId;
+  getBuyerId(): Uuid | undefined {
+    return this.buyerId;
   }
 
   isReasonablyPriced(): boolean {
-    return this._listingPrice.amount <= this._faceValue.amount * 2;
+    return this.listingPrice.amount <= this.faceValue.amount * 2;
   }
 
   getMarkupPercentage(): number {
-    if (this._faceValue.amount === 0) {
+    if (this.faceValue.amount === 0) {
       return 0;
     }
-    return ((this._listingPrice.amount - this._faceValue.amount) / this._faceValue.amount) * 100;
+    return ((this.listingPrice.amount - this.faceValue.amount) / this.faceValue.amount) * 100;
   }
-
-  // State Machine Methods
 
   /**
    * Transition guard: Check if ticket can be listed
    */
   private canList(): boolean {
-    return this._status.canTransitionTo(TicketStatus.LISTED);
+    return this.status.canTransitionTo(TicketStatus.LISTED);
   }
 
   /**
    * Transition guard: Check if ticket can be sold
    */
   private canSell(): boolean {
-    return this._status.canTransitionTo(TicketStatus.SOLD);
+    return this.status.canTransitionTo(TicketStatus.SOLD);
   }
 
   /**
@@ -174,18 +169,18 @@ export class TicketAggregate extends AggregateRoot {
    */
   list(): void {
     if (!this.canList()) {
-      throw new Error(`Cannot list ticket in ${this._status.value} status`);
+      throw new Error(`Cannot list ticket in ${this.status.value} status`);
     }
 
-    this._status = TicketStatus.LISTED;
+    this.status = TicketStatus.LISTED;
     this.apply(new TicketListedEvent(
-      this._id, 
-      this._eventId, 
-      this._type, 
-      this._faceValue, 
-      this._listingPrice, 
-      this._currency, 
-      this._sellerId
+      this.id, 
+      this.eventId, 
+      this.type, 
+      this.faceValue, 
+      this.listingPrice, 
+      this.currency, 
+      this.sellerId
     ));
   }
 
@@ -194,25 +189,25 @@ export class TicketAggregate extends AggregateRoot {
    */
   sell(buyerId: Uuid, soldPrice?: Price): void {
     if (!this.canSell()) {
-      throw new Error(`Cannot sell ticket in ${this._status.value} status`);
+      throw new Error(`Cannot sell ticket in ${this.status.value} status`);
     }
 
     // Use listing price if no sold price provided
-    const finalPrice = soldPrice || this._listingPrice;
+    const finalPrice = soldPrice || this.listingPrice;
 
     // Validate sold price currency matches ticket currency
-    if (finalPrice.currency !== this._currency) {
+    if (finalPrice.currency !== this.currency) {
       throw new Error('Sold price currency must match ticket currency');
     }
 
-    this._status = TicketStatus.SOLD;
-    this._buyerId = buyerId;
+    this.status = TicketStatus.SOLD;
+    this.buyerId = buyerId;
 
     this.apply(new TicketSoldEvent(
-      this._id,
-      this._eventId,
+      this.id,
+      this.eventId,
       buyerId,
-      this._sellerId,
+      this.sellerId,
       finalPrice
     ));
   }
@@ -233,21 +228,21 @@ export class TicketAggregate extends AggregateRoot {
    * Check if ticket has been sold
    */
   hasBuyer(): boolean {
-    return this._buyerId !== undefined;
+    return this.buyerId !== undefined;
   }
 
   /**
    * Check if a specific user is the seller of this ticket
    */
   isSellerUser(userId: Uuid): boolean {
-    return this._sellerId.equals(userId);
+    return this.sellerId.equals(userId);
   }
 
   /**
    * Check if a specific user is the buyer of this ticket
    */
   isBuyerUser(userId: Uuid): boolean {
-    return this._buyerId?.equals(userId) ?? false;
+    return this.buyerId?.equals(userId) ?? false;
   }
 
   /**

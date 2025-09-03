@@ -9,12 +9,12 @@ import { VenueCountryCodeUpdatedEvent } from '@/catalog/domain/events/venue-coun
 
 export class VenueAggregate extends AggregateRoot {
   private constructor(
-    private readonly _id: Uuid,
-    private _name: string,
-    private _address?: string,
-    private _city?: string,
-    private _capacity?: number,
-    private _countryCode?: string,
+    private readonly id: Uuid,
+    private name: string,
+    private address?: string,
+    private city?: string,
+    private capacity?: number,
+    private countryCode?: string,
   ) {
     super();
   }
@@ -53,28 +53,28 @@ export class VenueAggregate extends AggregateRoot {
     return new VenueAggregate(id, name, address, city, capacity, countryCode);
   }
 
-  get id(): Uuid {
-    return this._id;
+  getId(): Uuid {
+    return this.id;
   }
 
-  get name(): string {
-    return this._name;
+  getName(): string {
+    return this.name;
   }
 
-  get address(): string | undefined {
-    return this._address;
+  getAddress(): string | undefined {
+    return this.address;
   }
 
-  get city(): string | undefined {
-    return this._city;
+  getCity(): string | undefined {
+    return this.city;
   }
 
-  get capacity(): number | undefined {
-    return this._capacity;
+  getCapacity(): number | undefined {
+    return this.capacity;
   }
 
-  get countryCode(): string | undefined {
-    return this._countryCode;
+  getCountryCode(): string | undefined {
+    return this.countryCode;
   }
 
   updateName(name: string): void {
@@ -82,32 +82,32 @@ export class VenueAggregate extends AggregateRoot {
       throw new Error('Venue name is required');
     }
     
-    const oldName = this._name;
+    const oldName = this.name;
     const newName = name.trim();
     
     if (oldName !== newName) {
-      this._name = newName;
-      this.apply(new VenueNameUpdatedEvent(this._id, oldName, newName));
+      this.name = newName;
+      this.apply(new VenueNameUpdatedEvent(this.id, oldName, newName));
     }
   }
 
   updateAddress(address: string): void {
-    const oldAddress = this._address;
+    const oldAddress = this.address;
     const newAddress = address?.trim();
     
     if (oldAddress !== newAddress) {
-      this._address = newAddress;
-      this.apply(new VenueAddressUpdatedEvent(this._id, oldAddress, newAddress));
+      this.address = newAddress;
+      this.apply(new VenueAddressUpdatedEvent(this.id, oldAddress, newAddress));
     }
   }
 
   updateCity(city: string): void {
-    const oldCity = this._city;
+    const oldCity = this.city;
     const newCity = city?.trim();
     
     if (oldCity !== newCity) {
-      this._city = newCity;
-      this.apply(new VenueCityUpdatedEvent(this._id, oldCity, newCity));
+      this.city = newCity;
+      this.apply(new VenueCityUpdatedEvent(this.id, oldCity, newCity));
     }
   }
 
@@ -116,11 +116,11 @@ export class VenueAggregate extends AggregateRoot {
       throw new Error('Venue capacity cannot be negative');
     }
     
-    const oldCapacity = this._capacity;
+    const oldCapacity = this.capacity;
     
     if (oldCapacity !== capacity) {
-      this._capacity = capacity;
-      this.apply(new VenueCapacityUpdatedEvent(this._id, oldCapacity, capacity));
+      this.capacity = capacity;
+      this.apply(new VenueCapacityUpdatedEvent(this.id, oldCapacity, capacity));
     }
   }
 
@@ -129,11 +129,11 @@ export class VenueAggregate extends AggregateRoot {
       throw new Error('Country code must be exactly 2 uppercase letters');
     }
     
-    const oldCountryCode = this._countryCode;
+    const oldCountryCode = this.countryCode;
     
     if (oldCountryCode !== countryCode) {
-      this._countryCode = countryCode;
-      this.apply(new VenueCountryCodeUpdatedEvent(this._id, oldCountryCode, countryCode));
+      this.countryCode = countryCode;
+      this.apply(new VenueCountryCodeUpdatedEvent(this.id, oldCountryCode, countryCode));
     }
   }
 }
